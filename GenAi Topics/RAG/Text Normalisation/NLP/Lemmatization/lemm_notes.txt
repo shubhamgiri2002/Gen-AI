@@ -6,3 +6,6 @@ EX---
 reading --->read 
 studing ---> study 
 removing ---> remove
+went
+did
+done

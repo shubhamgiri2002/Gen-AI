@@ -55,55 +55,30 @@ class TextNormalization:
     def remove_whitespace(self)->str:
         self.data = re.sub(r'\s+',' ',self.data)
         return self.data
-    def tokenize(self)->str:
-        import nltk
-        from nltk.tokenize import word_tokenize,sent_tokenize
-        self.data = sent_tokenize(self.data)
-        return self.data
-
-    def stemming(self)->str:
-        from nltk.stem import PorterStemmer, SnowballStemmer, LancasterStemmer
-        from nltk.tokenize import word_tokenize
-
-        name = input("Enter stemmer name (porter/snowball/lancaster): ").lower().strip()
-
-        if name == 'porter':
-            stemmer = PorterStemmer()
-        elif name == 'snowball':
-            stemmer = SnowballStemmer('english')
-        elif name == 'lancaster':
-            stemmer = LancasterStemmer()
-        else:
-            print("Invalid stemmer name")
-            return self.data
-
-        words = word_tokenize(self.data)
-        result = []
-        for word in words:
-            result.append(stemmer.stem(word))
-
-        self.data = ' '.join(result)
-        return self.data
-
-    def lemmatization(self)->str:
-        from nltk.stem import WordNetLemmatizer
-        from nltk.tokenize import word_tokenize
-        from nltk import pos_tag
-
-        lemmatizer = WordNetLemmatizer()
-        words = word_tokenize(self.data)
-        result = []
-
-        for word, tag in pos_tag(words):
-            if tag.startswith('J'):
-                pos = 'a'      # adjective
-            elif tag.startswith('V'):
-                pos = 'v'      # verb
-            elif tag.startswith('R'):
-                pos = 'r'      # adverb
+    # def tokenize(self)->str:
+    #     import nltk     # pass
+    #     from nltk.tokenize import word_tokenize,sent_tokenize
+    #     self.data = sent_tokenize(self.data)
+    #     return self.data
+#------------------------------------------------------------------------------
+    def nlp_text_cleaning(self) ->str:
+        from nltk.stem import SnowballStemmer
+        import spacy
+        try:
+            option = int('''1) Stemming\n 2) Lemmatization''')
+            if option == 1:
+                stemmer = SnowballStemmer('english')
+                self.data = ' '.join(
+                    [stemmer.stem(token) for token in self.data.split()]
+                    )
+            elif option == 2:
+                nlp = spacy.load('en_core_web_sm')
+                tokens = nlp(self.data)
+                tokens = [token.lemma_ for token in tokens]
+                self.data = ' '.join(tokens)
             else:
-                pos = 'n'      # noun
-            result.append(lemmatizer.lemmatize(word, pos))
+                raise ValueError('Invalid option')
 
-        self.data = ' '.join(result)
-        return self.data
+        except Exception as e:
+            print(f'Error : {e}')
+                   
